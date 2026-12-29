@@ -152,13 +152,22 @@ export function Admin() {
         }
     };
 
-    const handleLogin = (e: React.FormEvent) => {
+    const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (password === 'sang@4478') {
+        const adminEmail = import.meta.env.VITE_ADMIN_EMAIL;
+        if (!adminEmail) {
+            alert('Admin authentication is not configured. Set VITE_ADMIN_EMAIL and authenticate via Supabase Auth.');
+            return;
+        }
+        const { error } = await supabase.auth.signInWithPassword({
+            email: adminEmail,
+            password,
+        });
+        if (!error) {
             setIsLoggedIn(true);
             sessionStorage.setItem('isAdminLoggedIn', 'true');
         } else {
-            alert('Invalid Password');
+            alert('Invalid credentials');
         }
     };
 
